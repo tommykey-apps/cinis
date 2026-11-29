@@ -7,9 +7,16 @@
 
 ## 構成図
 
-![Architecture](docs/architecture.png)
+![構成図](docs/architecture.svg)
 
-> [docs/architecture.drawio](docs/architecture.drawio) を draw.io で開くと編集できます。
+1. 作成者のブラウザが平文を暗号化し、暗号文だけを `/api/*` に送る
+2. API Gateway が Laravel の Lambda を呼び、Lambda は暗号文を DynamoDB に置く
+3. 復号の鍵は URL の `#` 以降に入れる。`#` 以降はサーバーに送られない
+4. 受信者が開くと Lambda は暗号文を返し、同時に削除する。読まれないものは期限で消える
+
+> [docs/architecture.drawio](docs/architecture.drawio) を draw.io で開くと編集できる。
+> 図を更新したら `xvfb-run -a drawio -x -f svg -o docs/architecture.svg docs/architecture.drawio` で書き出して commit する。
+> draw.io は 31.7 以降を使う。それより前の CLI は背景色を書き出さず、GitHub のダークモードで文字が背景に同化する。
 
 ## 使った技術
 
