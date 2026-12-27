@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, FormControlLabel, Heading, InputText, NotificationBanner, Select, Textarea } from 'lav-svelte';
 	import { encrypt } from '$lib/crypto';
 	import { createNote } from '$lib/api';
 	import { t } from '$lib/i18n/index.svelte';
@@ -45,6 +46,11 @@
 		setTimeout(() => (copied = false), 2000);
 	}
 
+	// lav のアイコン名は日本語固定。意味は翻訳済みの見出しで伝える。
+	function decorativeIcon(banner: HTMLElement) {
+		banner.querySelector('svg[role="img"]')?.setAttribute('aria-hidden', 'true');
+	}
+
 	function reset() {
 		plaintext = '';
 		url = null;
@@ -53,104 +59,72 @@
 	}
 </script>
 
-<h1 class="dads-u-std-28B-150 mb-6">{t('create.heading')}</h1>
+<Heading headingLevel={1} size={28} class="mb-6">{t('create.heading')}</Heading>
 
 {#if url}
-	<div class="dads-notification-banner" data-style="standard" data-type="success" role="status">
-		<h2 class="dads-notification-banner__heading">
-			<svg class="dads-notification-banner__icon" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="OK">
-				<circle cx="12" cy="12" r="10" fill="currentcolor" />
-				<path d="m17.6 9.6-7 7-4.3-4.3L7.7 11l2.9 2.9 5.7-5.6 1.3 1.4Z" fill="Canvas" />
-			</svg>
-			<span class="dads-notification-banner__heading-text">{t('create.result_title')}</span>
-		</h2>
-		<div class="dads-notification-banner__body">
-			<p>{t('create.result_note')}</p>
-			<div class="dads-form-control-label" data-size="sm">
-				<label class="dads-form-control-label__label" for="share-url">{t('create.result_label')}</label>
-				<span class="dads-input-text">
-					<input
-						id="share-url"
-						class="dads-input-text__input share-url"
-						type="text"
-						data-size="md"
-						readonly
-						value={url}
-						onclick={(e) => (e.currentTarget as HTMLInputElement).select()}
-					/>
-				</span>
-			</div>
-		</div>
-		<div class="dads-notification-banner__actions">
-			<button class="dads-button" type="button" data-type="text" data-size="md" onclick={reset}>
-				{t('create.reset')}
-			</button>
-			<button class="dads-button" type="button" data-type="outline" data-size="md" onclick={copyUrl}>
+	<NotificationBanner
+		variant="success"
+		heading={t('create.result_title')}
+		closeButton={false}
+		role="status"
+		{@attach decorativeIcon}
+	>
+		<p>{t('create.result_note')}</p>
+		<FormControlLabel for="share-url" size="sm" label={t('create.result_label')}>
+			<InputText type="text" readonly value={url} onclick={(e) => e.currentTarget.select()} />
+		</FormControlLabel>
+		{#snippet actions()}
+			<Button variant="text" onclick={reset}>{t('create.reset')}</Button>
+			<Button variant="outline" onclick={copyUrl}>
 				{copied ? t('create.copied') : t('create.copy')}
-			</button>
-		</div>
-	</div>
+			</Button>
+		{/snippet}
+	</NotificationBanner>
 {:else}
 	<form onsubmit={handleSubmit} novalidate class="flex flex-col gap-8">
-		<div class="dads-form-control-label" data-size="md">
-			<label class="dads-form-control-label__label" for="secret">
-				{t('create.label_secret')}
-				<span class="dads-form-control-label__requirement" data-required="true">{t('create.required')}</span>
-			</label>
-			<p id="secret-support" class="dads-form-control-label__support-text">{t('create.secret_support')}</p>
-			<span class="dads-textarea">
-				<textarea
-					id="secret"
-					class="dads-textarea__textarea w-full"
-					rows="8"
-					bind:value={plaintext}
-					aria-required="true"
-					aria-invalid={error || exceeded ? 'true' : undefined}
-					aria-describedby={error ? 'secret-error secret-counter secret-support' : 'secret-counter secret-support'}
-				></textarea>
-				<span id="secret-counter" class="dads-textarea__counter" data-exceeded={exceeded ? '' : undefined}>
-					{t('create.counter', { count: plaintext.length.toLocaleString(), max: MAX_LENGTH.toLocaleString() })}
-				</span>
-				{#if error}
-					<span id="secret-error" class="dads-textarea__error-text" role="alert">{error}</span>
-				{/if}
+		<FormControlLabel
+			for="secret"
+			label={t('create.label_secret')}
+			status={t('create.required')}
+			support={t('create.secret_support')}
+		>
+			<Textarea
+				rows={8}
+				bind:value={plaintext}
+				aria-required="true"
+				aria-invalid={error || exceeded ? 'true' : undefined}
+				aria-describedby={error ? 'secret-error secret-counter' : 'secret-counter'}
+			/>
+			<span id="secret-counter" class="dads-textarea__counter" data-exceeded={exceeded ? '' : undefined}>
+				{t('create.counter', { count: plaintext.length.toLocaleString(), max: MAX_LENGTH.toLocaleString() })}
 			</span>
-		</div>
+			{#if error}
+				<span id="secret-error" class="dads-textarea__error-text" role="alert">{error}</span>
+			{/if}
+		</FormControlLabel>
 
-		<div class="dads-form-control-label" data-size="md">
-			<label class="dads-form-control-label__label" for="expires">{t('create.label_expires')}</label>
-			<p id="expires-support" class="dads-form-control-label__support-text">{t('create.expires_support')}</p>
-			<span class="dads-select">
-				<span class="dads-select__control">
-					<select id="expires" class="dads-select__select" data-size="md" bind:value={expiresIn} aria-describedby="expires-support">
-						{#each expiryOptions as opt (opt.key)}
-							<option value={opt.value}>{t(`create.expiry.${opt.key}`)}</option>
-						{/each}
-					</select>
-					<svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor" />
-					</svg>
-				</span>
-			</span>
-		</div>
+		<FormControlLabel for="expires" label={t('create.label_expires')} support={t('create.expires_support')}>
+			<Select bind:value={expiresIn}>
+				{#each expiryOptions as opt (opt.key)}
+					<option value={opt.value}>{t(`create.expiry.${opt.key}`)}</option>
+				{/each}
+			</Select>
+		</FormControlLabel>
 
 		<div>
-			<button
-				class="dads-button"
-				type="submit"
-				data-type="solid-fill"
-				data-size="lg"
-				disabled={submitting || !plaintext.trim() || exceeded}
-			>
+			<Button type="submit" size="lg" disabled={submitting || !plaintext.trim() || exceeded}>
 				{submitting ? t('create.submitting') : t('create.submit')}
-			</button>
+			</Button>
 		</div>
 	</form>
 {/if}
 
 <style>
-	.share-url {
+	:global(#secret), :global(#share-url) {
 		width: 100%;
+	}
+
+	:global(#share-url) {
 		font-family: var(--font-family-mono);
 	}
 </style>

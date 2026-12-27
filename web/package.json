@@ -13,12 +13,14 @@
 		"test:e2e": "playwright test"
 	},
 	"devDependencies": {
-		"@digital-go-jp/design-tokens": "2.0.1",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/adapter-static": "^3.0.10",
 		"@sveltejs/kit": "^2.57.0",
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@tailwindcss/vite": "^4.2.2",
+		"@types/node": "22.20.8",
+		"lav-css": "github:lav-dd/lav-css#472a8f4470b4a749124e7a2cacc9b4fd6ac2ba15",
+		"lav-svelte": "github:lav-dd/lav-svelte#185a1a000b73ef6ee19f2555198f32fde9334a9a",
 		"svelte": "^5.55.2",
 		"svelte-check": "^4.4.6",
 		"tailwindcss": "^4.2.2",

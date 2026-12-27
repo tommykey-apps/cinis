@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button, Heading } from 'lav-svelte';
+	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { consumeNote, existsNote } from '$lib/api';
@@ -50,97 +52,60 @@
 	}
 </script>
 
-{#snippet errorIcon()}
-	<svg class="dads-notification-banner__icon" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Error">
-		<path d="M8.25 21 3 15.75v-7.5L8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5Z" fill="currentcolor" />
-		<path d="m12 13.4-2.85 2.85-1.4-1.4L10.6 12 7.75 9.15l1.4-1.4L12 10.6l2.85-2.85 1.4 1.4L13.4 12l2.85 2.85-1.4 1.4L12 13.4Z" fill="Canvas" />
-	</svg>
-{/snippet}
-
-{#snippet infoIcon()}
-	<svg class="dads-notification-banner__icon" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Info">
-		<circle cx="12" cy="12" r="10" fill="currentcolor" />
-		<path d="M11 10h2v7h-2v-7Zm0-3h2v2h-2V7Z" fill="Canvas" />
-	</svg>
-{/snippet}
-
-{#snippet successIcon()}
-	<svg class="dads-notification-banner__icon" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="OK">
-		<circle cx="12" cy="12" r="10" fill="currentcolor" />
-		<path d="m17.6 9.6-7 7-4.3-4.3L7.7 11l2.9 2.9 5.7-5.6 1.3 1.4Z" fill="Canvas" />
-	</svg>
+<!-- NotificationBanner は h2 以下のみ。ここではページ見出しの h1 を使う。 -->
+{#snippet notice(variant: 'error' | 'info-2' | 'success', title: string, body: string, extra?: Snippet)}
+	<div class="dads-notification-banner" data-style="standard" data-type={variant} role={variant === 'error' ? 'alert' : 'status'}>
+		<h1 class="dads-notification-banner__heading">
+			<span class="dads-notification-banner__icon" aria-hidden="true">
+				{variant === 'success' ? '✓' : variant === 'error' ? '!' : 'ⓘ'}
+			</span>
+			<span class="dads-notification-banner__heading-text">{title}</span>
+		</h1>
+		<div class="dads-notification-banner__body">
+			<p>{body}</p>
+			{@render extra?.()}
+		</div>
+	</div>
 {/snippet}
 
 {#if view.kind === 'checking'}
 	<p role="status">{t('reveal.checking')}</p>
 {:else if view.kind === 'no-key'}
-	<div class="dads-notification-banner" data-style="standard" data-type="error" role="alert">
-		<h1 class="dads-notification-banner__heading">
-			{@render errorIcon()}
-			<span class="dads-notification-banner__heading-text">{t('reveal.no_key_title')}</span>
-		</h1>
-		<div class="dads-notification-banner__body">
-			<p>{t('reveal.no_key_body')}</p>
-		</div>
-	</div>
+	{@render notice('error', t('reveal.no_key_title'), t('reveal.no_key_body'))}
 {:else if view.kind === 'gone'}
-	<div class="dads-notification-banner" data-style="standard" data-type="info-2" role="status">
-		<h1 class="dads-notification-banner__heading">
-			{@render infoIcon()}
-			<span class="dads-notification-banner__heading-text">{t('reveal.gone_title')}</span>
-		</h1>
-		<div class="dads-notification-banner__body">
-			<p>{t('reveal.gone_body')}</p>
-		</div>
-	</div>
+	{@render notice('info-2', t('reveal.gone_title'), t('reveal.gone_body'))}
 {:else if view.kind === 'ready'}
-	<h1 class="dads-u-std-28B-150 mb-4">{t('reveal.ready_title')}</h1>
+	<Heading headingLevel={1} size={28} class="mb-4">{t('reveal.ready_title')}</Heading>
 	<p class="mb-6">{t('reveal.ready_body')}</p>
-	<button class="dads-button" type="button" data-type="solid-fill" data-size="lg" onclick={reveal}>
-		{t('reveal.reveal_button')}
-	</button>
+	<Button size="lg" onclick={reveal}>{t('reveal.reveal_button')}</Button>
 {:else if view.kind === 'revealing'}
 	<p role="status">{t('reveal.revealing')}</p>
 {:else if view.kind === 'revealed'}
-	<div class="dads-notification-banner" data-style="standard" data-type="success" role="status">
-		<h1 class="dads-notification-banner__heading">
-			{@render successIcon()}
-			<span class="dads-notification-banner__heading-text">{t('reveal.destroyed_title')}</span>
-		</h1>
-		<div class="dads-notification-banner__body">
-			<p>{t('reveal.destroyed_note')}</p>
-			<pre class="secret-text">{view.text}</pre>
-		</div>
-	</div>
+	{@const text = view.text}
+	{#snippet secret()}<pre class="secret-text">{text}</pre>{/snippet}
+	{@render notice('success', t('reveal.destroyed_title'), t('reveal.destroyed_note'), secret)}
 {:else if view.kind === 'error'}
-	<div class="dads-notification-banner" data-style="standard" data-type="error" role="alert">
-		<h1 class="dads-notification-banner__heading">
-			{@render errorIcon()}
-			<span class="dads-notification-banner__heading-text">{t('reveal.error_title')}</span>
-		</h1>
-		<div class="dads-notification-banner__body">
-			<p>{t('reveal.error_body')}</p>
-			<p class="detail">{view.message}</p>
-		</div>
-	</div>
+	{@const message = view.message}
+	{#snippet detail()}<p class="detail">{message}</p>{/snippet}
+	{@render notice('error', t('reveal.error_title'), t('reveal.error_body'), detail)}
 {/if}
 
 <style>
 	.secret-text {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-		border: 1px solid var(--cinis-border-input);
+		border: 1px solid var(--lav-color-border-control);
 		border-radius: var(--border-radius-8);
-		background-color: var(--cinis-bg);
+		background-color: var(--lav-color-bg);
 		padding: 1rem;
 		font-family: var(--font-family-mono);
 		font-size: var(--font-size-16);
 		line-height: var(--line-height-170);
-		color: var(--cinis-text);
+		color: var(--lav-color-text);
 	}
 
 	.detail {
-		color: var(--cinis-text-sub);
+		color: var(--lav-color-text-muted);
 		font-family: var(--font-family-mono);
 	}
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Select } from 'lav-svelte';
 	import { localeState, type Locale } from '$lib/i18n/index.svelte';
 
 	function onChange(e: Event) {
@@ -9,21 +10,14 @@
 
 <div class="flex items-center gap-2">
 	<label for="locale-select" class="locale-label">Language</label>
-	<span class="dads-select">
-		<span class="dads-select__control">
-			<select id="locale-select" class="dads-select__select" data-size="sm" onchange={onChange}>
-				<option value="ja" lang="ja" selected={localeState.current === 'ja'}>日本語</option>
-				<option value="en" lang="en" selected={localeState.current === 'en'}>English</option>
-			</select>
-			<svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-				<path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor" />
-			</svg>
-		</span>
-	</span>
+	<Select id="locale-select" size="sm" value={localeState.current} onchange={onChange}>
+		<option value="ja" lang="ja">日本語</option>
+		<option value="en" lang="en">English</option>
+	</Select>
 </div>
 
 <style>
 	.locale-label {
-		color: var(--cinis-text-sub);
+		color: var(--lav-color-text-muted);
 	}
 </style>

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const DARK_BG = 'rgb(26, 26, 26)'; // --color-neutral-solid-gray-900
+const DARK_BG = 'rgb(23, 18, 43)'; // --lav-color-bg (dark)
 const LIGHT_BG = 'rgb(255, 255, 255)'; // --color-neutral-white
 
 async function waitForHydration(page: import('@playwright/test').Page) {
