@@ -22,7 +22,7 @@
 <div class="min-h-screen">
 	<header class="site-header">
 		<div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4">
-			<a href="/" class="site-title dads-u-std-20B-150">cinis</a>
+			<a href="/" class="site-title text-xl font-bold">cinis</a>
 			<div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
 				<ThemeSwitcher />
 				<LocaleSwitcher />
@@ -39,13 +39,13 @@
 
 <style>
 	.site-header {
-		border-bottom: 1px solid var(--cinis-border);
+		border-bottom: 1px solid var(--lav-color-border);
 		padding-top: 0.75rem;
 		padding-bottom: 0.75rem;
 	}
 
 	.site-title {
-		color: var(--cinis-text);
+		color: var(--lav-color-text);
 		text-decoration: none;
 	}
 
@@ -54,7 +54,7 @@
 	}
 
 	.site-footer {
-		border-top: 1px solid var(--cinis-border);
-		color: var(--cinis-text-sub);
+		border-top: 1px solid var(--lav-color-border);
+		color: var(--lav-color-text-muted);
 	}
 </style>
